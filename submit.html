@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Success</title>
+  <style>
+    body {
+      background-color: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+    }
+    .card {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      max-width: 400px;
+    }
+    .checkmark {
+      font-size: 60px;
+      color: #28a745;
+    }
+    h1 {
+      color: #28a745;
+      margin-top: 10px;
+    }
+    p {
+      color: #555;
+      margin-top: 5px;
+    }
+    .btn {
+      margin-top: 20px;
+      background-color: #28a745;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      text-decoration: none;
+      font-size: 16px;
+      display: inline-block;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background-color: #218838;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="checkmark">✔</div>
+    <h1>Success!</h1>
+    <p>Your food has been submitted successfully.</p>
+
+    <!-- Get Location Button -->
+    <button class="btn" id="getLocationBtn">Get Nearby Trustees</button>
+
+    <!-- Back to Dashboard -->
+    <a href="dashboard.html" class="btn">Back to Dashboard</a>
+  </div>
+
+  <script>
+    // Sample trustee/ashram data (replace with your real data)
+    const places = [
+      { name: "Sri Ram Ashram", lat: 13.0827, lng: 80.2707 },
+      { name: "Sai Baba Trust", lat: 13.0674, lng: 80.2376 },
+      { name: "Ananda Ashram", lat: 13.0451, lng: 80.2090 },
+      { name: "Peaceful Mind Ashram", lat: 13.1200, lng: 80.2000 }
+    ];
+
+    // Function to calculate distance (Haversine formula)
+    function getDistance(lat1, lon1, lat2, lon2) {
+      let R = 6371; // Earth radius in km
+      let dLat = (lat2 - lat1) * Math.PI / 180;
+      let dLon = (lon2 - lon1) * Math.PI / 180;
+      let a = 
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      let c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    // Button click event
+    document.getElementById('getLocationBtn').addEventListener('click', () => {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition((pos) => {
+          let userLat = pos.coords.latitude;
+          let userLon = pos.coords.longitude;
+
+          // Filter places within 5 km
+          let nearby = places.filter(place => {
+            let dist = getDistance(userLat, userLon, place.lat, place.lng);
+            return dist <= 5;
+          });
+
+          if (nearby.length > 0) {
+            let list = nearby.map(p => `• ${p.name}`).join("\n");
+            alert(`Nearby Trustees & Ashramams within 5 km:\n\n${list}`);
+          } else {
+            alert("No Trustees or Ashramams found within 5 km.");
+          }
+        }, (err) => {
+          alert('❌ Unable to get location: ' + err.message);
+        });
+      } else {
+        alert("❌ Geolocation not supported in this browser.");
+      }
+    });
+  </script>
+</body>
+</html>

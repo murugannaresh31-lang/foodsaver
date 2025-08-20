@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Post Food Availability</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f4f4f4;
+      padding: 20px;
+    }
+    h2 {
+      text-align: center;
+      color: #3498db;
+      margin-bottom: 20px;
+    }
+    form, .status-box {
+      max-width: 500px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin: 10px 0 5px;
+      font-weight: bold;
+    }
+    input, textarea, button {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      background-color: #3498db;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      border: none;
+    }
+    button:hover {
+      background-color: #2980b9;
+    }
+    .hidden {
+      display: none;
+    }
+    .countdown {
+      color: #e74c3c;
+      font-weight: bold;
+      text-align: center;
+    }
+    .accepted {
+      text-align: center;
+      color: green;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h2>Post Food Availability</h2>
+  
+  <!-- Form Section -->
+  <form id="foodForm">
+    <label>Food Type:</label>
+    <input type="text" name="foodType" required>
+
+    <label>Quantity / Servings:</label>
+    <input type="number" name="quantity" required>
+
+    <label>Pickup Address:</label>
+    <textarea name="address" required></textarea>
+
+    <label>Contact Number:</label>
+    <input type="tel" name="contact" required>
+
+    <label>Best Before Time:</label>
+    <input type="datetime-local" name="bestBefore" required>
+
+    <label>Special Notes:</label>
+    <textarea name="notes"></textarea>
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <!-- Status Box -->
+  <div class="status-box hidden" id="statusBox">
+    <p class="countdown">Waiting for NGO to accept... <span id="timer">05:00</span></p>
+    <p class="accepted hidden" id="acceptedMsg"></p>
+    <button class="hidden" id="getLocationBtn">Get Location</button>
+  </div>
+
+  <script>
+    // Dummy NGO list
+    const ngos = [
+      { name: "Helping Hands Foundation", lat: 13.0827, lng: 80.2707 },
+      { name: "Food For All Trust", lat: 12.9716, lng: 77.5946 },
+      { name: "Anbu Charitable Trust", lat: 11.0168, lng: 76.9558 }
+    ];
+
+    document.getElementById('foodForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      // Gather form data
+      const formData = {
+        foodType: this.foodType.value,
+        quantity: this.quantity.value,
+        address: this.address.value,
+        contact: this.contact.value,
+        bestBefore: this.bestBefore.value,
+        notes: this.notes.value
+      };
+
+      try {
+        // Save to backend
+        const res = await fetch('http://localhost:5000/api/food', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData)
+        });
+
+        if (!res.ok) {
+          alert("❌ Error saving to database.");
+          return;
+        }
+
+        // Hide form & show waiting box
+        document.getElementById('foodForm').classList.add('hidden');
+        document.getElementById('statusBox').classList.remove('hidden');
+
+        let time = 300; // 5 minutes
+        const timerEl = document.getElementById('timer');
+
+        const countdown = setInterval(() => {
+          const minutes = String(Math.floor(time / 60)).padStart(2, '0');
+          const seconds = String(time % 60).padStart(2, '0');
+          timerEl.textContent = `${minutes}:${seconds}`;
+          time--;
+
+          // NGO accepts after 1 minute (240 sec left)
+          if (time === 240) {
+            clearInterval(countdown);
+            const acceptedNgo = ngos[Math.floor(Math.random() * ngos.length)];
+            document.getElementById('acceptedMsg').textContent =
+              `✅ ${acceptedNgo.name} has accepted your food donation!`;
+            document.getElementById('acceptedMsg').classList.remove('hidden');
+            document.getElementById('getLocationBtn').classList.remove('hidden');
+
+            document.getElementById('getLocationBtn').onclick = () => {
+              window.open(`https://www.google.com/maps?q=${acceptedNgo.lat},${acceptedNgo.lng}`, '_blank');
+            };
+          }
+
+          if (time < 0) {
+            clearInterval(countdown);
+          }
+        }, 1000);
+
+      } catch (err) {
+        console.error(err);
+        alert("❌ Server error. Please check your backend.");
+      }
+    });
+  </script>
+</body>
+</html>

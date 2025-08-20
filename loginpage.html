@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login - FoodSaver</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .welcome-heading {
+      font-size: 28px;
+      color: #3c8dbc;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+
+    .login-box {
+      background: #fff;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      width: 350px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #3c8dbc;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 15px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+
+    button {
+      background-color: #3c8dbc;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #367fa9;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ✅ Added Welcome Heading -->
+  <div class="welcome-heading">WELCOME TO FOODSAVER</div>
+
+  <div class="login-box">
+    <h2>Login</h2>
+    <input type="text" id="username" placeholder=" Enter Username " required />
+    <input type="tel" id="mobile" placeholder="Enter 10-digit mobile number" required />
+    <button onclick="redirectToOTP()">Get OTP</button>
+  </div>
+
+  <script>
+    function redirectToOTP() {
+      const name = document.getElementById("username").value.trim();
+      const mobile = document.getElementById("mobile").value.trim();
+
+      if (name && mobile.length === 10) {
+        localStorage.setItem("username", name);
+        localStorage.setItem("mobile", mobile);
+        window.location.href = "otp.html"; // Redirects to next page
+      } else {
+        alert("Please enter a valid 10-digit mobile number.");
+      }
+    }
+  </script>
+
+</body>
+</html>

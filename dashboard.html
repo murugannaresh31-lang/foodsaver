@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>FoodSaver Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: #f4f4f4;
+    }
+
+    .sidebar {
+      width: 220px;
+      background-color: #2c3e50;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      padding-top: 20px;
+      justify-content: space-between;
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .sidebar a {
+      padding: 15px 20px;
+      color: #ecf0f1;
+      text-decoration: none;
+      transition: 0.2s;
+      display: block;
+    }
+
+    .sidebar a:hover {
+      background-color: #34495e;
+    }
+
+    .logout {
+      text-align: center;
+      padding: 15px 0;
+    }
+
+    .logout button {
+      padding: 8px 16px;
+      border: none;
+      background-color: #ff4d4d;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .logout button:hover {
+      background-color: #e60000;
+    }
+
+    .main {
+      flex: 1;
+      padding: 20px;
+    }
+
+    .topbar {
+      background-color: #3498db;
+      padding: 15px 20px;
+      color: white;
+      font-size: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background-color: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .card h3 {
+      color: #3498db;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      margin-bottom: 15px;
+    }
+
+    .card button {
+      background-color: #3498db;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .card button:hover {
+      background-color: #2980b9;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar">
+    <div>
+      <h2>FoodSaver</h2>
+      <a href="#" onclick="goToPostFood()">Post Food</a>
+      <a href="#" onclick="goToNGO()">Trusted NGOs</a>
+      <a href="#">Donation History</a>
+      <a href="#">Contact</a>
+    </div>
+    <div class="logout">
+      <button onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar" id="topbar">Welcome</div>
+
+    <div class="cards">
+      <div class="card">
+        <h3>Post Food Availability</h3>
+        <p>Let NGOs know if you have excess food ready for pickup.</p>
+        <button onclick="goToPostFood()">Post Now</button>
+      </div>
+
+      <div class="card">
+        <h3>Trusted NGOs</h3>
+        <p>View nearby verified ashrams and organizations.</p>
+        <button onclick="goToNGO()">View NGOs</button>
+      </div>
+
+      <div class="card">
+        <h3>Your Donation History</h3>
+        <p>See your food donation log and their statuses.</p>
+        <button onclick="alert('Redirecting to donation history')">Check Logs</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Show logged-in user's name
+    const user = localStorage.getItem("username");
+    const topbar = document.getElementById("topbar");
+    if (user) {
+      topbar.innerText = "Welcome, " + user;
+    } else {
+      topbar.innerText = "Welcome";
+    }
+
+    // Logout and redirect
+    function logout() {
+      localStorage.removeItem("username");
+      localStorage.removeItem("mobile");
+      window.location.href = "loginpage.html";
+    }
+
+    // Redirect to Post Food page
+    function goToPostFood() {
+      window.location.href = "postfood.html";
+    }
+
+    // Redirect to NGO page
+    function goToNGO() {
+      // Relative path if file is in same folder:
+      window.location.href = "ngo.html";
+
+      // If you want absolute file path instead, comment above & uncomment below:
+      // window.location.href = "file:///C:/Users/nares/OneDrive/Desktop/foodsaver/ngo.html";
+    }
+  </script>
+
+</body>
+</html>
